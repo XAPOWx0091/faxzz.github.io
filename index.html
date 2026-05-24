@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Faxzz Store - Auto Order</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #0c1222 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(18, 25, 45, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(90, 150, 255, 0.25);
+        }
+
+        .store-header {
+            text-align: center;
+            padding: 20px 10px 10px;
+        }
+
+        .store-header h1 {
+            font-size: 2.1rem;
+            background: linear-gradient(135deg, #c0e0ff, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .store-header p {
+            color: #8e9bbe;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin: 30px 0 20px;
+        }
+
+        .menu-btn {
+            background: #1e293b;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            border-bottom: 2px solid #3b82f6;
+        }
+
+        .menu-btn:hover {
+            background: #2d3a5e;
+            transform: scale(0.97);
+            color: white;
+        }
+
+        .owner-btn {
+            background: #7c2d12;
+            border-bottom-color: #f97316;
+        }
+
+        .owner-panel {
+            background: #0f172ad9;
+            border-radius: 32px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #f97316;
+            display: none;
+        }
+
+        .owner-panel.show {
+            display: block;
+        }
+
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .form-group input, .form-group textarea {
+            background: #020617;
+            border: 1px solid #334155;
+            padding: 12px 16px;
+            border-radius: 28px;
+            color: white;
+            flex: 1;
+            min-width: 160px;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin: 30px 0;
+        }
+
+        .product-card {
+            background: #111827e6;
+            border-radius: 28px;
+            padding: 20px;
+            transition: 0.2s;
+            border: 1px solid #2d3a5e;
+            backdrop-filter: blur(4px);
+        }
+
+        .product-card h3 {
+            font-size: 1.6rem;
+            color: #facc15;
+        }
+
+        .product-price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #4ade80;
+            margin: 12px 0;
+        }
+
+        .buy-btn {
+            background: #22c55e;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #0a0a0a;
+            margin-top: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .buy-btn:hover {
+            background: #16a34a;
+            transform: scale(0.98);
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #5b6e8c;
+            margin-top: 30px;
+            font-size: 0.8rem;
+        }
+
+        /* Modal password */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #0f172a;
+            padding: 30px;
+            border-radius: 32px;
+            width: 90%;
+            max-width: 380px;
+            text-align: center;
+            border: 1px solid #f97316;
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 14px;
+            margin: 20px 0;
+            border-radius: 40px;
+            border: 1px solid #334155;
+            background: #020617;
+            color: white;
+            font-size: 1rem;
+        }
+        .delete-list {
+            margin-top: 20px;
+            border-top: 1px solid #334155;
+            padding-top: 20px;
+        }
+        .delete-item {
+            background: #1e293b;
+            padding: 12px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .delete-item button {
+            background: #dc2626;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        @media (max-width: 640px) {
+            .app-container { padding: 15px; }
+            .menu-btn { padding: 8px 18px; font-size: 0.8rem;}
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="store-header">
+        <h1>🔥 FAXZZ STORE 🔥</h1>
+        <p>✦ Auto Order Via WhatsApp ✦ | Produk Bug & SC (Full LC)</p>
+    </div>
+
+    <div class="menu-buttons">
+        <button class="menu-btn" id="btnHome">🏠 Home / Produk</button>
+        <button class="menu-btn owner-btn" id="btnOwner">👑 Owner Panel</button>
+    </div>
+
+    <!-- Panel Owner (dengan password) -->
+    <div id="ownerPanel" class="owner-panel">
+        <h2 style="color:#f97316; margin-bottom: 18px;">⚙️ OWNER MODE</h2>
+        <div class="form-group">
+            <input type="text" id="prodName" placeholder="Nama produk (contoh: Bug Saldo DANA)">
+            <input type="number" id="prodPrice" placeholder="Harga (Rp)">
+            <button class="btn-primary" id="addProductBtn">➕ Tambah Produk</button>
+        </div>
+        <div class="form-group">
+            <input type="text" id="whatsappNumber" placeholder="Nomor WA Owner (628xxxx)">
+            <button class="btn-primary" id="saveWaNumber">💾 Simpan No WA</button>
+        </div>
+        
+        <!-- Daftar produk untuk dihapus (khusus owner) -->
+        <div class="delete-list">
+            <h3 style="color:#ef4444;">🗑 Hapus Produk (Owner Only)</h3>
+            <div id="deleteListContainer"></div>
+        </div>
+        
+        <hr style="margin: 20px 0; border-color:#334155;">
+        <button id="closeOwnerPanel" class="menu-btn" style="background:#334155;">Tutup Panel</button>
+    </div>
+
+    <!-- List Produk -->
+    <h2 style="margin: 10px 0 0 10px; color:#e0f2fe;">📦 PRODUK BUG & SC:</h2>
+    <div id="productList" class="product-grid"></div>
+    <div class="footer-note">
+        📲 Klik "BUY PRODUK" → otomatis kirim pesan ke Owner
+    </div>
+</div>
+
+<!-- Modal Password -->
+<div id="passwordModal" class="modal">
+    <div class="modal-content">
+        <h2 style="color:#f97316;">🔐 Owner Verification</h2>
+        <input type="password" id="passwordInput" placeholder="Masukkan password owner">
+        <button id="submitPassword" class="btn-primary">Masuk</button>
+    </div>
+</div>
+
+<script>
+    // ======================== KONFIGURASI ========================
+    const OWNER_PASSWORD = "faxzzgila";  // Ganti password sesuai keinginan lo
+    
+    let products = [];
+    let ownerWhatsapp = "628123456789";
+    
+    const STORAGE_PRODUCTS = "faxzz_products";
+    const STORAGE_WA = "faxzz_owner_wa";
+    
+    // ======================== LOAD / SAVE ========================
+    function loadData() {
+        const storedProd = localStorage.getItem(STORAGE_PRODUCTS);
+        if(storedProd) {
+            products = JSON.parse(storedProd);
+        } else {
+            products = [
+                { id: Date.now()+1, name: "BUG DANA 200K", price: 25000 },
+                { id: Date.now()+2, name: "SC FULLZ BUG LOGIN", price: 45000 },
+                { id: Date.now()+3, name: "TRIK AUTO ORDER (PDF)", price: 15000 }
+            ];
+            saveProducts();
+        }
+        
+        const storedWa = localStorage.getItem(STORAGE_WA);
+        if(storedWa) ownerWhatsapp = storedWa;
+        const waInput = document.getElementById("whatsappNumber");
+        if(waInput) waInput.value = ownerWhatsapp;
+    }
+    
+    function saveProducts() {
+        localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
+    }
+    
+    function saveWANumber(wa) {
+        ownerWhatsapp = wa;
+        localStorage.setItem(STORAGE_WA, wa);
+    }
+    
+    function formatRupiah(angka) {
+        return angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // Render produk ke halaman utama (tanpa tombol hapus)
+    function renderProducts() {
+        const container = document.getElementById("productList");
+        if(!container) return;
+        if(products.length === 0) {
+            container.innerHTML = `<div style="color:gray; text-align:center; grid-column:1/-1;">Belum ada produk, tambah lewat Owner Panel.</div>`;
+            return;
+        }
+        
+        let html = "";
+        for(let prod of products) {
+            html += `
+                <div class="product-card" data-id="${prod.id}">
+                    <h3>🧩 ${escapeHtml(prod.name)}</h3>
+                    <div class="product-price">Rp ${formatRupiah(prod.price)}</div>
+                    <button class="buy-btn" data-id="${prod.id}" data-name="${escapeHtml(prod.name)}" data-price="${prod.price}">
+                        🛒 BUY PRODUK
+                    </button>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+        
+        // Attach event ke tombol BUY PRODUK
+        document.querySelectorAll(".buy-btn").forEach(btn => {
+            btn.removeEventListener("click", buyHandler);
+            btn.addEventListener("click", buyHandler);
+        });
+    }
+    
+    // Handler untuk tombol BUY PRODUK
+    function buyHandler(e) {
+        const btn = e.currentTarget;
+        const prodName = btn.getAttribute("data-name");
+        const prodPrice = btn.getAttribute("data-price");
+        const message = `Halo Bang Faxzz, saya mau order produk: ${prodName} | Harga: Rp ${formatRupiah(parseInt(prodPrice))}. Saya siap bayar.`;
+        const encodedMsg = encodeURIComponent(message);
+        const waUrl = `https://wa.me/${ownerWhatsapp.replace(/[^0-9]/g, '')}?text=${encodedMsg}`;
+        window.open(waUrl, '_blank');
+    }
+    
+    // Render daftar hapus produk di dalam owner panel
+    function renderDeleteList() {
+        const container = document.getElementById("deleteListContainer");
+        if(!container) return;
+        if(products.length === 0) {
+            container.innerHTML = "<p style='color:gray;'>Tidak ada produk.</p>";
+            return;
+        }
+        let html = "";
+        for(let prod of products) {
+            html += `
+                <div class="delete-item">
+                    <span>🧩 ${escapeHtml(prod.name)} - Rp ${formatRupiah(prod.price)}</span>
+                    <button class="delete-product-btn" data-id="${prod.id}">Hapus</button>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+        
+        document.querySelectorAll(".delete-product-btn").forEach(btn => {
+            btn.removeEventListener("click", deleteProductHandler);
+            btn.addEventListener("click", deleteProductHandler);
+        });
+    }
+    
+    function deleteProductHandler(e) {
+        const btn = e.currentTarget;
+        const prodId = parseInt(btn.getAttribute("data-id"));
+        if(confirm("Yakin hapus produk ini?")) {
+            products = products.filter(p => p.id !== prodId);
+            saveProducts();
+            renderProducts();
+            renderDeleteList();
+        }
+    }
+    
+    function addProduct() {
+        const nameInput = document.getElementById("prodName");
+        const priceInput = document.getElementById("prodPrice");
+        const name = nameInput.value.trim();
+        const price = parseInt(priceInput.value);
+        if(name === "" || isNaN(price) || price <= 0) {
+            alert("Isi nama produk dan harga yang valid.");
+            return;
+        }
+        const newProduct = {
+            id: Date.now(),
+            name: name,
+            price: price
+        };
+        products.push(newProduct);
+        saveProducts();
+        renderProducts();
+        renderDeleteList();
+        nameInput.value = "";
+        priceInput.value = "";
+        alert("Produk berhasil ditambahkan!");
+    }
+    
+    function saveWa() {
+        const waInput = document.getElementById("whatsappNumber");
+        let waNumber = waInput.value.trim();
+        if(waNumber === "") {
+            alert("Nomor WA tidak boleh kosong.");
+            return;
+        }
+        if(!waNumber.startsWith("62") && !waNumber.startsWith("08")) {
+            alert("Gunakan format 62xxxx atau 08xxx");
+            return;
+        }
+        saveWANumber(waNumber);
+        alert(`Nomor WA Owner diupdate: ${waNumber}`);
+    }
+    
+    // ======================== PASSWORD & PANEL OWNER ========================
+    let ownerPanelVisible = false;
+    let isOwnerAuthenticated = false;
+    
+    function showPasswordModal() {
+        const modal = document.getElementById("passwordModal");
+        modal.style.display = "flex";
+        document.getElementById("passwordInput").value = "";
+    }
+    
+    function hidePasswordModal() {
+        const modal = document.getElementById("passwordModal");
+        modal.style.display = "none";
+    }
+    
+    function checkPasswordAndOpenPanel() {
+        const inputPass = document.getElementById("passwordInput").value;
+        if(inputPass === OWNER_PASSWORD) {
+            isOwnerAuthenticated = true;
+            hidePasswordModal();
+            toggleOwnerPanel(true);
+        } else {
+            alert("Password salah, goblok!");
+            document.getElementById("passwordInput").value = "";
+        }
+    }
+    
+    function toggleOwnerPanel(show) {
+        const panel = document.getElementById("ownerPanel");
+        if(show && isOwnerAuthenticated) {
+            panel.classList.add("show");
+            ownerPanelVisible = true;
+            renderDeleteList();  // refresh daftar hapus
+            // refresh input wa
+            document.getElementById("whatsappNumber").value = ownerWhatsapp;
+        } else if(!show) {
+            panel.classList.remove("show");
+            ownerPanelVisible = false;
+        }
+    }
+    
+    function logoutOwner() {
+        isOwnerAuthenticated = false;
+        toggleOwnerPanel(false);
+    }
+    
+    // ======================== INIT ========================
+    function init() {
+        loadData();
+        renderProducts();
+        
+        document.getElementById("btnOwner").addEventListener("click", () => {
+            if(isOwnerAuthenticated) {
+                toggleOwnerPanel(true);
+                renderDeleteList();
+            } else {
+                showPasswordModal();
+            }
+        });
+        
+        document.getElementById("closeOwnerPanel").addEventListener("click", () => {
+            toggleOwnerPanel(false);
+        });
+        
+        document.getElementById("btnHome").addEventListener("click", () => {
+            toggleOwnerPanel(false);
+            renderProducts();
+        });
+        
+        document.getElementById("addProductBtn").addEventListener("click", addProduct);
+        document.getElementById("saveWaNumber").addEventListener("click", saveWa);
+        document.getElementById("submitPassword").addEventListener("click", checkPasswordAndOpenPanel);
+        
+        // Enter key pada modal password
+        document.getElementById("passwordInput").addEventListener("keypress", function(e) {
+            if(e.key === "Enter") {
+                checkPasswordAndOpenPanel();
+            }
+        });
+    }
+    
+    init();
+</script>
+</body>
+</html>
